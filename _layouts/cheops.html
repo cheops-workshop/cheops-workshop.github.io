@@ -1,0 +1,52 @@
+<!doctype html>
+{%- assign yy = page.year | append: "" | slice: 2, 2 -%}
+{%- assign program_anchor = page.program_anchor | default: "program" -%}
+{%- assign tagline = page.tagline | default: "Challenges and Opportunities of Efficient and Performant Storage Systems" -%}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHEOPS ’{{ yy }} | {{ page.conference | default: "EuroSys" }} Workshop</title>
+{% seo title=false %}
+<meta name="theme-color" content="#102638">
+<link rel="stylesheet" href="{{ '/assets/css/cheops.css' | relative_url }}">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+  <nav class="wrap" aria-label="Main navigation">
+    <a class="brand" href="{{ '/' | relative_url }}">CHEOPS ’{{ yy }}</a>
+    <div class="links">
+      {%- if page.deadlines %}<a href="#dates">Dates</a>{% endif %}
+      {%- if content contains 'id="about"' %}<a href="#about">About</a>{% endif %}
+      {%- if content contains 'id="cfp"' %}<a href="#cfp">Call for papers</a>{% endif %}
+      {%- capture program_id %}id="{{ program_anchor }}"{% endcapture %}
+      {%- if content contains program_id %}<a href="#{{ program_anchor }}">Program</a>{% endif %}
+      {%- if content contains 'id="organization"' %}<a href="#organization">Organization</a>{% endif %}
+      {%- if page.resources %}<a href="#resources">Resources</a>{% endif %}
+      <a href="#archive">Past editions</a>
+    </div>
+  </nav>
+</header>
+<main id="top">
+{% include cheops-hero.html yy=yy tagline=tagline program_anchor=program_anchor %}
+<div class="wrap" id="content">
+{% include cheops-dates.html %}
+<div class="markdown">
+{{ content }}
+</div>
+{% include cheops-resources.html %}
+{% include cheops-archive.html %}
+</div>
+</main>
+<footer>
+  <div class="wrap">
+    <strong>CHEOPS ’{{ yy }}</strong>
+    <p>{{ page.workshop_date }}{% if page.location %} · {{ page.location }}{% endif %}{% if page.conference %} · {{ page.conference }}{% endif %}</p>
+    <a href="{{ '/' | relative_url }}">Home</a>
+    {%- if page.conference_url %}<a href="{{ page.conference_url }}">{{ page.conference | default: "Conference" }}</a>{% endif %}
+    <a href="#archive">Past editions</a>
+  </div>
+</footer>
+</body>
+</html>
