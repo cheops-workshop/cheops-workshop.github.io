@@ -1,0 +1,17 @@
+{%- if page.deadlines -%}
+<section class="section" id="dates">
+  <div class="eyebrow">Timeline</div>
+  <h2>Important dates</h2>
+  <div class="grid dates">
+    {%- for d in page.deadlines %}
+    <article class="card date">
+      <small>{{ d.date | date: "%B %Y" }}</small>
+      {%- if d.original_date %}<del>{{ d.original_date | date: "%d %B" }}</del>{% endif %}
+      <strong>{{ d.date | date: "%d" }}</strong>
+      {{ d.title }}
+      {%- if d.timezone %}<br><span class="tag">{{ d.timezone }}</span>{% endif %}
+    </article>
+    {%- endfor %}
+  </div>
+</section>
+{%- endif -%}

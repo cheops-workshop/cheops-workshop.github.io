@@ -1,0 +1,33 @@
+{%- if page.banner -%}
+  {%- capture hero_style %} style="background-image:url('{{ page.banner | relative_url }}')"{% endcapture -%}
+{%- endif -%}
+<section class="hero"{{ hero_style }}>
+  <div class="wrap">
+    <div class="eyebrow">
+      {%- if page.edition %}{{ page.edition }} edition{% endif -%}
+      {%- if page.edition and page.conference %} · {% endif -%}
+      {%- if page.conference %}Co-located with {{ page.conference }}{% endif -%}
+    </div>
+    <h1>CHEOPS<span>’{{ include.yy }}</span></h1>
+    <h2>{{ include.tagline }}</h2>
+    <div class="meta">
+      {%- if page.workshop_date %}<span>{{ page.workshop_date }}</span>{% endif -%}
+      {%- if page.location %}<span>{{ page.location }}</span>{% endif -%}
+      {%- if page.format %}<span>{{ page.format | capitalize }}</span>{% endif -%}
+      {%- if page.conference_url %}<a href="{{ page.conference_url }}">{{ page.conference | default: "Conference" }} ↗</a>{% endif -%}
+    </div>
+    {%- capture program_id %}id="{{ include.program_anchor }}"{% endcapture -%}
+    {%- case page.status -%}
+    {%- when "submissions_open" -%}
+      {%- if page.submission_url %}<a class="button" href="{{ page.submission_url }}">Submit a paper ↗</a>{% endif -%}
+      {%- if content contains 'id="cfp"' %}<a class="button secondary" href="#cfp">Explore call for papers</a>{% endif -%}
+    {%- when "program_announced" -%}
+      {%- if content contains program_id %}<a class="button" href="#{{ include.program_anchor }}">View the program</a>{% endif -%}
+    {%- when "completed" -%}
+      {%- if page.proceedings_url %}<a class="button" href="{{ page.proceedings_url }}">Proceedings ↗</a>{% endif -%}
+      {%- if content contains program_id %}<a class="button secondary" href="#{{ include.program_anchor }}">Program and slides</a>{% endif -%}
+    {%- else -%}
+      {%- if content contains 'id="about"' %}<a class="button secondary" href="#about">About the workshop</a>{% endif -%}
+    {%- endcase -%}
+  </div>
+</section>
