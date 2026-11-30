@@ -1,0 +1,11 @@
+{%- if page.resources -%}
+<section class="section" id="resources">
+  <div class="eyebrow">Resources</div>
+  <h2>Resources</h2>
+  <div class="grid">
+    {%- for r in page.resources %}
+    <a class="card" href="{{ r.url }}">{{ r.title }} ↗</a>
+    {%- endfor %}
+  </div>
+</section>
+{%- endif -%}
