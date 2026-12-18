@@ -1,0 +1,18 @@
+{%- comment -%}
+Lists the pages named after an earlier year, such as 2026.md.
+{%- endcomment -%}
+{%- assign current_year = page.year | default: 9999 -%}
+{%- assign editions = site.pages | where_exp: "p", "p.name.size == 7" | sort: "name" | reverse -%}
+<section class="section" id="archive">
+  <div class="eyebrow">Archive</div>
+  <h2>Past editions</h2>
+  <div class="grid">
+    {%- for p in editions -%}
+      {%- assign y = p.name | remove: ".md" -%}
+      {%- assign yn = y | plus: 0 -%}
+      {%- if p.name contains ".md" and yn > 2000 and yn < current_year %}
+    <a class="card" href="{{ p.url | relative_url }}">CHEOPS {{ y }}</a>
+      {%- endif -%}
+    {%- endfor %}
+  </div>
+</section>
