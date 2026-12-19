@@ -1,0 +1,41 @@
+# Past editions shown in the "Past Editions" section of the home page.
+# When a new edition starts, archive the current index.md as <year>.md
+# and add an entry at the top of this list. `logo` is shown in the sidebar of that
+# year's page (a 600px-wide copy kept in logos/web/).
+
+- year: 2026
+  edition: 6th
+  url: /2026
+  logo: /logos/web/cheops-2026-edinburgh.png
+  date: April 27, 2026
+  location: Edinburgh, Scotland, UK
+- year: 2025
+  edition: 5th
+  url: /2025
+  logo: /logos/web/cheops-2025-rotterdam.png
+  date: March 31, 2025
+  location: Rotterdam, Netherlands
+- year: 2024
+  edition: 4th
+  url: /2024
+  logo: /logos/web/cheops-2024-athens.png
+  date: April 22, 2024
+  location: Athens, Greece
+- year: 2023
+  edition: 3rd
+  url: /2023
+  logo: /logos/web/cheops-2023-rome.png
+  date: May 8, 2023
+  location: Rome, Italy
+- year: 2022
+  edition: 2nd
+  url: /2022
+  logo: /logos/web/cheops-2022-rennes.png
+  date: April 5, 2022
+  location: Rennes, France
+- year: 2021
+  edition: 1st
+  url: /2021
+  logo: /logos/web/cheops-2021-virtual.png
+  date: April 26, 2021
+  location: Online

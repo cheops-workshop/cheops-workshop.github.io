@@ -1,3 +1,22 @@
-title: CHEOPS Workshop at EuroSys 2022
+title: CHEOPS Workshop
 description: Workshop on Challenges and Opportunities of Efficient and Performant Storage Systems
-theme: jekyll-theme-cayman
+lang: en-US
+
+# The current edition lives in <current_edition>.md and index.md is a symlink to it.
+current_edition: 2027
+logo: /logos/web/cheops-2027-rabat.png
+
+plugins:
+  - jekyll-seo-tag
+
+# Every page uses the single layout in _layouts/default.html
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock

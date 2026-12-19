@@ -1,10 +1,244 @@
 ---
 ---
 
-$header-bg-color: #0068b4;
-$header-bg-color-secondary: #0068b4;
+// Palette taken from the CHEOPS'27 logo.
+$navy: #0b2a5b;
+$navy-dark: #081f45;
+$accent: #c0561f;
+$accent-light: #f4a774;   // accent on dark backgrounds
+$ink: #14171f;
+$text: #2b303b;
+$muted: #606a78;
+$border: #e4e6eb;
+$tint: #f1f4f9;           // light navy tint for cards
+$sidebar-w: 280px;
+$content-w: 1040px;
+$gutter: 120px;           // space between the sidebar and the text
+$mobile: 900px;
 
-$section-headings-color: #0068b4;
-$body-link-color: #0068b4;
+*, *::before, *::after { box-sizing: border-box; }
 
-@import '{{ site.theme }}';
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+@media (max-width: $mobile) { html { scroll-padding-top: 76px; } }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: $text;
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: $navy; text-underline-offset: 2px; }
+a:hover { color: $accent; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip-link {
+  position: absolute; left: -9999px; top: 8px;
+  &:focus { left: 8px; z-index: 100; background: #fff; padding: 6px 10px; }
+}
+
+// ---------------------------------------------------------------- Shell
+.shell { display: grid; grid-template-columns: $sidebar-w 1fr; min-height: 100vh; }
+.main { min-width: 0; display: flex; flex-direction: column; }
+
+// ---------------------------------------------------------------- Sidebar
+.sidebar {
+  background: $navy;
+  color: #fff;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  padding: 28px 16px;
+  display: flex; flex-direction: column;
+}
+
+.sidebar-top { display: flex; align-items: center; justify-content: space-between; }
+
+// The logo runs edge to edge across the top of the sidebar (cancels the sidebar padding).
+.brand {
+  display: block; flex: 1; text-decoration: none; color: #fff;
+  margin: -28px -16px 0;
+  &:hover { color: #fff; }
+}
+.logo-tile {
+  display: block; width: 100%; background: #fff; padding: 16px 10px;
+  img { display: block; width: 100%; height: auto; }
+}
+.brand-sub { display: block; margin-top: 18px; padding: 0 28px; font-size: 15px; line-height: 1.45; color: rgba(#fff, .72); }
+
+.site-nav {
+  display: flex; flex-direction: column; gap: 2px; margin-top: 28px;
+  a {
+    color: #fff; text-decoration: none; font-weight: 500; font-size: 15.5px;
+    padding: 8px 12px; border-radius: 6px;
+    &:hover { background: rgba(#fff, .08); color: #fff; }
+    &.active { background: rgba(#fff, .12); color: $accent-light; font-weight: 600; }
+  }
+}
+
+.sidebar-next {
+  display: block; margin: 28px 12px 0; padding-top: 22px;
+  border-top: 1px solid rgba(#fff, .18);
+  color: #fff; text-decoration: none;
+  &:hover { color: #fff; .date { text-decoration: underline; } }
+  .kicker { display: block; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: rgba(#fff, .6); margin-bottom: 6px; }
+  .done { display: none; font-size: 14px; color: rgba(#fff, .8); }
+  .next-only:not(:has(.is-next)) + .done { display: block; }
+  .next-only:not(:has(.is-next)) { display: none; }
+}
+
+.next-only {
+  list-style: none; margin: 0; padding: 0;
+  li { display: none; margin: 0; }
+  li.is-next { display: flex; flex-direction: column; }
+  .label { font-size: 14px; color: rgba(#fff, .85); order: 2; }
+  .when { order: 1; }
+  .date { font-size: 19px; font-weight: 700; color: $accent-light; }
+  .old-date { color: rgba(#fff, .5); font-size: 13px; margin-right: 4px; }
+  .countdown { order: 3; font-size: 13.5px; color: rgba(#fff, .65); }
+}
+
+.nav-toggle, .nav-toggle-label { display: none; }
+
+@media (max-width: $mobile) {
+  .shell { display: block; }
+  .sidebar {
+    position: sticky; top: 0; z-index: 50; height: auto; overflow: visible;
+    padding: 10px 16px;
+  }
+  .brand { flex: 0 0 auto; margin: 0; }
+  .logo-tile { width: 108px; padding: 4px 6px; border-radius: 7px; }
+  .brand-sub, .sidebar-next { display: none; }
+  .nav-toggle { display: block; position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  .nav-toggle:focus-visible + .nav-toggle-label { outline: 2px solid $accent-light; outline-offset: 2px; border-radius: 4px; }
+  .nav-toggle-label {
+    display: block; cursor: pointer; padding: 14px 6px;
+    .bars, .bars::before, .bars::after { display: block; width: 22px; height: 2px; background: #fff; position: relative; content: ""; }
+    .bars::before { position: absolute; top: -7px; }
+    .bars::after { position: absolute; top: 7px; }
+  }
+  .site-nav { display: none; margin-top: 8px; padding-bottom: 8px; }
+  .sidebar:has(.nav-toggle:checked) .site-nav { display: flex; }
+}
+
+// ---------------------------------------------------------------- Content
+.content { width: 100%; max-width: $content-w + 2 * $gutter; padding: 56px $gutter 32px; flex: 1; }
+@media (max-width: $mobile) { .content { padding: 32px 20px 24px; } }
+
+.archive-banner {
+  background: $tint; border-bottom: 1px solid $border;
+  font-size: 14px; color: $muted; padding: 10px $gutter;
+  @media (max-width: $mobile) { padding: 10px 20px; }
+}
+
+h1, h2, h3, h4 { color: $ink; line-height: 1.25; }
+h1 { font-size: clamp(34px, 5vw, 46px); letter-spacing: -.02em; margin: 0 0 14px; }
+h2 { font-size: 23px; margin: 0 0 18px; padding-bottom: 12px; border-bottom: 1px solid $border; }
+h3 { font-size: 18px; margin: 32px 0 10px; }
+h4 { font-size: 16.5px; margin: 24px 0 8px; }
+
+p, ul, ol { margin: 0 0 14px; }
+ul { padding-left: 22px; }
+li { margin: 3px 0; }
+li > ul { margin: 3px 0; color: $muted; }
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .86em; background: $tint; padding: 1px 5px; border-radius: 4px;
+}
+
+.muted { color: $muted; }
+.note { background: $tint; border-radius: 8px; padding: 12px 16px; margin: 20px 0; font-size: 15px; }
+
+.section { margin-top: 56px; }
+
+// Intro
+.eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: $accent; margin: 0 0 10px; }
+.subtitle { font-size: 21px; font-weight: 500; color: $muted; margin: -4px 0 20px; }
+.lead { font-size: 19px; line-height: 1.6; color: #3d4350; max-width: 860px; margin: 0; @media (max-width: $mobile) { font-size: 17px; } }
+
+.edition-card {
+  background: $tint; border-radius: 12px; padding: 26px 28px; margin-top: 40px;
+  h2 { border: 0; padding: 0; margin: 0 0 8px; font-size: 22px; }
+  p { margin: 0 0 16px; }
+  p:last-child { margin: 16px 0 0; }
+}
+
+.btn {
+  display: inline-block; padding: 8px 16px; margin: 0 6px 6px 0;
+  border-radius: 6px; font-size: 15px; font-weight: 600; text-decoration: none;
+  background: $navy; color: #fff; border: 1px solid $navy;
+  &:hover { background: $navy-dark; color: #fff; }
+  &.ghost { background: transparent; color: $navy; &:hover { background: #fff; } }
+}
+
+// Important dates (row list)
+.timeline {
+  list-style: none; padding: 0; margin: 0;
+  li {
+    display: grid; grid-template-columns: 1fr auto 110px; align-items: baseline; gap: 12px;
+    margin: 0 0 8px; padding: 14px 18px;
+    border: 1px solid $border; border-radius: 8px;
+  }
+  .label { font-weight: 600; color: $ink; }
+  .date { font-weight: 600; color: $navy; font-variant-numeric: tabular-nums; }
+  .old-date { color: $muted; font-size: 14px; margin-right: 6px; }
+  .countdown { font-size: 14px; color: $accent; font-weight: 600; text-align: right; }
+
+  li.is-past { .label, .date { color: $muted; font-weight: 400; } .date { text-decoration: line-through; } }
+  li.is-next { border-color: $accent; border-left-width: 4px; padding-left: 15px; background: #fff8f3; }
+  li.is-final:not(.is-past) { background: $tint; border-color: $tint; }
+  li.is-final.is-next { background: #fff8f3; border-color: $accent; }
+
+  @media (max-width: 560px) {
+    li { grid-template-columns: 1fr auto; }
+    .countdown { grid-column: 1 / -1; text-align: left; }
+    .countdown:empty { display: none; }
+  }
+}
+.timeline-note { font-size: 14px; color: $muted; margin-top: 12px; }
+
+// People
+.people { list-style: none; padding: 0; li { margin: 5px 0; } &.columns-2 li { margin: 0 0 10px; } }
+.columns-2 { columns: 2; column-gap: 40px; li { break-inside: avoid; } }
+@media (max-width: 640px) { .columns-2 { columns: 1; } }
+
+// Past editions (row list)
+.editions {
+  display: flex; flex-direction: column; gap: 8px;
+  a {
+    display: grid; grid-template-columns: 170px 1fr; align-items: baseline; gap: 12px;
+    padding: 14px 18px; border: 1px solid $border; border-radius: 8px;
+    text-decoration: none; color: $muted; font-size: 15px;
+    &:hover { border-color: $navy; background: $tint; color: $muted; }
+  }
+  .year { font-weight: 700; font-size: 16.5px; color: $navy; }
+  @media (max-width: 560px) { a { grid-template-columns: 1fr; gap: 2px; } }
+}
+
+// ---------------------------------------------------------------- Archive pages (past editions)
+.archive {
+  h1 { font-size: 30px; }
+  h2 { margin-top: 44px; }
+  h2[align="center"], h3[align="center"] { text-align: left; }
+  h2[align="center"] { font-size: 28px; border: 0; padding: 0; margin-top: 0; }
+  h3[align="center"] { font-weight: 400; color: $muted; font-size: 18px; margin-top: 0; }
+  hr { border: 0; border-top: 1px solid $border; margin: 28px 0; }
+}
+
+table {
+  width: 100%; border-collapse: collapse; margin: 12px 0 24px; font-size: 15px;
+  @media (max-width: $mobile) { display: block; overflow-x: auto; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid $border; vertical-align: top; text-align: left; }
+  th { font-size: 12.5px; color: $muted; text-transform: uppercase; letter-spacing: .05em; }
+  td:first-child { white-space: nowrap; color: $muted; font-variant-numeric: tabular-nums; }
+}
+
+// ---------------------------------------------------------------- Footer
+.site-footer {
+  border-top: 1px solid $border; padding: 22px $gutter 28px; font-size: 13.5px; color: $muted;
+  p { margin: 0 0 4px; }
+  a { color: $muted; }
+  @media (max-width: $mobile) { padding: 20px; }
+}
