@@ -3,3 +3,6 @@ _site/
 .jekyll-cache/
 .jekyll-metadata
 __pycache__/
+_brand/flyers/out/
+_brand/node_modules/
+_brand/package-lock.json

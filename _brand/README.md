@@ -53,15 +53,53 @@ the files need no installed fonts.
 The website serves all three from `assets/fonts/`. For flyers and slides,
 install them from Google Fonts.
 
-## Rebuild
+## Setup
 
-`build.py` writes every file in `assets/brand/` and
-`_includes/cheops-mark.svg`. It reads the social card's dates from the
-edition page's front matter. Run it after you change the mark, or for a new
-edition:
+You need Python 3.11 or later and Chromium or Chrome on `PATH`. For the
+PowerPoint flyers you also need Node.js.
 
     python3 -m venv /tmp/brand-venv
-    /tmp/brand-venv/bin/pip install fonttools brotli uharfbuzz pyyaml
-    /tmp/brand-venv/bin/python _brand/build.py
+    /tmp/brand-venv/bin/pip install -r _brand/requirements.txt
+    npm install --prefix _brand
 
-For a new edition, add the year page to the loop at the end of `build.py`.
+## Logo, icons and social card
+
+`build.py` writes every file in `assets/brand/` and
+`_includes/cheops-mark.svg`. It builds the logo with the year and the
+social card for the newest edition page that uses `layout: cheops`, and
+reads the social card's dates from that page's front matter. Pass a year
+to build an older edition.
+
+    /tmp/brand-venv/bin/python _brand/build.py [YEAR]
+
+## Flyers
+
+`flyers.py` builds the call-for-papers flyers into `_brand/flyers/out/`,
+which git ignores:
+
+- an A4 flyer for print and a 4:5 flyer for social media;
+- each as a vector PDF, a PNG and, if `npm install --prefix _brand` was
+  run, an editable PowerPoint file.
+
+The text comes from `_brand/flyers/cheopsYY.yml`. The dates come from the
+edition page that the file names. The script uses the newest file unless
+you pass one.
+
+    /tmp/brand-venv/bin/python _brand/flyers.py [_brand/flyers/cheopsYY.yml]
+
+The PowerPoint files show as designed only where the three brand fonts are
+installed.
+
+## New edition
+
+1. Copy the last edition page, for example `2027.md` to `2028.md`. Update
+   its front matter: `year`, `edition`, `conference`, `conference_url`,
+   `location`, `workshop_date`, `status`, `submission_url`, `deadlines`,
+   and `image: /assets/brand/cheops28-social.png`.
+2. Point `index.md` at the new page: `ln -sf 2028.md index.md`.
+3. Run `build.py`. It writes `cheops28-logo*.svg` and
+   `cheops28-social.png`.
+4. Copy `_brand/flyers/cheops27.yml` to `cheops28.yml`. Update `page`,
+   the topics, the chairs and `social_footer`, then run `flyers.py`.
+5. Check the site with `bundle exec jekyll serve` or `jekyll serve`, then
+   commit the new page and the files in `assets/brand/`.
