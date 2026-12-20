@@ -5,23 +5,7 @@
 <section class="hero{{ hero_class }}"{{ hero_style }}>
   <div class="wrap">
     {%- unless page.banner %}
-    <svg class="pyramid" viewBox="0 0 270 158" aria-hidden="true" focusable="false">
-      <rect x="111" y="0" width="48" height="26" fill="#fff"/>
-      <rect x="84" y="33" width="48" height="26" fill="#fff"/>
-      <rect x="138" y="33" width="48" height="26" fill="#0a4f86"/>
-      <rect x="57" y="66" width="48" height="26" fill="#7fb3e0"/>
-      <rect x="111" y="66" width="48" height="26" fill="#fff"/>
-      <rect x="165" y="66" width="48" height="26" fill="#fff"/>
-      <rect x="30" y="99" width="48" height="26" fill="#fff"/>
-      <rect x="84" y="99" width="48" height="26" fill="#7fb3e0"/>
-      <rect x="138" y="99" width="48" height="26" fill="#0a4f86"/>
-      <rect x="192" y="99" width="48" height="26" fill="#fff"/>
-      <rect x="3" y="132" width="48" height="26" fill="#0a4f86"/>
-      <rect x="57" y="132" width="48" height="26" fill="#fff"/>
-      <rect x="111" y="132" width="48" height="26" fill="#7fb3e0"/>
-      <rect x="165" y="132" width="48" height="26" fill="#fff"/>
-      <rect x="219" y="132" width="48" height="26" fill="#7fb3e0"/>
-    </svg>
+    {% include cheops-mark.svg class="pyramid" %}
     {%- endunless %}
     <div class="eyebrow">
       {%- if page.edition %}{{ page.edition }} edition{% endif -%}
