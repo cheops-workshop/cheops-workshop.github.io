@@ -1,0 +1,15 @@
+{%- comment -%}
+  Past Editions section, from _data/editions.yml. On a year page, that year is marked.
+{%- endcomment -%}
+<section id="past-editions" class="section">
+  <h2>Past Editions</h2>
+  <div class="editions">
+    {%- for e in site.data.editions %}
+    {%- assign e_path = e.year | append: '.md' %}
+    <a href="{{ e.url | relative_url }}"{% if page.path == e_path %} class="is-current" aria-current="page"{% endif %}>
+      <span class="year">CHEOPS {{ e.year }}</span>
+      <span>{{ e.date }} &middot; {{ e.location }}{% if page.path == e_path %} &middot; <strong>this page</strong>{% endif %}</span>
+    </a>
+    {%- endfor %}
+  </div>
+</section>

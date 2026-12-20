@@ -1,0 +1,15 @@
+{%- comment -%}
+  Important Dates section of an edition page, from page.dates (and page.hotcrp).
+  On past editions the dates are shown plainly, without countdown or strike-through.
+{%- endcomment -%}
+{%- assign current_path = site.current_edition | append: '.md' -%}
+{%- if page.path == current_path or page.path == 'index.md' -%}{%- assign archived = false -%}{%- else -%}{%- assign archived = true -%}{%- endif -%}
+<section id="dates" class="section">
+  <h2>Important Dates</h2>
+  {% include deadlines.html dates=page.dates class="timeline" archived=archived %}
+  {%- if archived %}
+  <p class="timeline-note">Deadlines were 23:59 Anywhere on Earth (AoE).</p>
+  {%- else %}
+  <p class="timeline-note">All deadlines are 23:59 Anywhere on Earth (AoE). Submissions via <a href="{{ page.hotcrp }}">HotCRP</a>.</p>
+  {%- endif %}
+</section>

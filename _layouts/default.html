@@ -14,7 +14,9 @@
   {%- assign is_home = false -%}
   {%- assign current_url = '/' | append: site.current_edition | append: '.html' -%}
   {%- if page.url == '/' or page.url == '/index.html' or page.url == current_url -%}{%- assign is_home = true -%}{%- endif -%}
-  {%- if is_home -%}{%- assign base = '' -%}{%- else -%}{%- assign base = '/' | relative_url -%}{%- endif -%}
+  {%- comment -%} Edition pages (current and past years) link to their own sections; other pages to the home page. {%- endcomment -%}
+  {%- if is_home or page.edition -%}{%- assign base = '' -%}{%- else -%}{%- assign base = '/' | relative_url -%}{%- endif -%}
+  {%- if is_home -%}{%- assign home = '' -%}{%- else -%}{%- assign home = '/' | relative_url -%}{%- endif -%}
   {%- assign current = site.pages | where: 'url', current_url | first -%}
   {%- comment -%} Year pages of past editions show that edition's logo. {%- endcomment -%}
   {%- assign logo = site.logo -%}
@@ -43,15 +45,23 @@
 
         <nav class="site-nav" aria-label="Main">
           <a href="{{ base }}#top">Home</a>
+          {%- comment -%} Past editions show their program first, so the menu follows the page order. {%- endcomment -%}
+          {%- assign program_first = false -%}
+          {%- if page.edition and is_home == false -%}{%- assign program_first = true -%}{%- endif %}
+          {%- if program_first %}
+          <a href="{{ base }}#program">Program</a>
+          {%- endif %}
           <a href="{{ base }}#dates">Important Dates</a>
           <a href="{{ base }}#cfp">Call for Papers</a>
+          {%- unless program_first %}
           <a href="{{ base }}#program">Program</a>
+          {%- endunless %}
           <a href="{{ base }}#organization">Organization</a>
           <a href="{{ base }}#past-editions">Past Editions</a>
         </nav>
 
         {%- if current.dates %}
-        <a class="sidebar-next" href="{{ base }}#dates">
+        <a class="sidebar-next" href="{{ home }}#dates">
           <span class="kicker">Next deadline</span>
           {% include deadlines.html dates=current.dates class="next-only" %}
           <span class="done">CHEOPS {{ site.current_edition }} has taken place. See you next year!</span>
@@ -66,7 +76,7 @@
         </div>
         {% endunless %}
 
-        <main id="content" class="content{% unless is_home %} archive{% endunless %}">
+        <main id="content" class="content{% unless is_home or page.edition %} archive{% endunless %}">
           {{ content }}
         </main>
 
@@ -103,7 +113,7 @@
 
       // Important dates: dim the ones that passed, highlight the next one, show a countdown.
       // Deadlines are Anywhere on Earth (UTC-12), i.e. they close at 12:00 UTC the next day.
-      document.querySelectorAll('.deadlines').forEach(function (list) {
+      document.querySelectorAll('.deadlines:not(.archived)').forEach(function (list) {
         var now = Date.now(), nextFound = false;
         list.querySelectorAll('[data-date]').forEach(function (el) {
           var p = el.dataset.date.split('-');

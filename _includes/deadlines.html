@@ -1,21 +1,27 @@
 {%- comment -%}
   Renders a list of important dates. Used by the Important Dates section and the sidebar.
-  Params: dates (list of {label, date, was}), class (CSS class of the list), link (optional href for each item).
+  Params: dates (list of {label, date, was, note}), class (CSS class of the list),
+  archived (true on past editions: no past/next marking, no countdown).
   The first upcoming date gets "is-next" at build time; the script in the layout refreshes it in the browser.
 {%- endcomment -%}
 {%- assign today = site.time | date: '%Y-%m-%d' -%}
 {%- assign next_found = false -%}
-<ol class="deadlines {{ include.class }}">
+<ol class="deadlines {{ include.class }}{% if include.archived %} archived{% endif %}">
   {%- for d in include.dates %}
   {%- assign ds = d.date | date: '%Y-%m-%d' -%}
   {%- assign cls = '' -%}
-  {%- if ds < today -%}{%- assign cls = 'is-past' -%}{%- elsif next_found == false -%}{%- assign cls = 'is-next' -%}{%- assign next_found = true -%}{%- endif %}
+  {%- unless include.archived -%}
+  {%- if ds < today -%}{%- assign cls = 'is-past' -%}{%- elsif next_found == false -%}{%- assign cls = 'is-next' -%}{%- assign next_found = true -%}{%- endif -%}
+  {%- endunless %}
   <li data-date="{{ ds }}" class="{{ cls }}{% if forloop.last %} is-final{% endif %}">
     <span class="label">{{ d.label }}</span>
     <span class="when">
       {%- if d.was %}<s class="old-date">{{ d.was | date: '%b %-d' }}</s> {% endif -%}
       <span class="date">{{ d.date | date: '%b %-d, %Y' }}</span>
     </span>
+    {%- if d.note %}
+    <span class="date-note">{{ d.note }}</span>
+    {%- endif %}
     <span class="countdown"></span>
   </li>
   {%- endfor %}

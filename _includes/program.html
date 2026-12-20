@@ -1,0 +1,98 @@
+{%- comment -%}
+  Program of an edition, from page.program, in the style of the HotCarbon program.
+  Each item of page.program is either
+    - a line between cards: { time, slot, url }                      e.g. Coffee break, Registration
+    - a card:               { time, session, keynote, badge, title, chair, url, papers }
+        session: title of a numbered session ("Session 1", "Session 2", ... badge)
+        keynote: true for the keynote card (orange, "Keynote" badge)
+        badge:   other badge text, e.g. "Invited talks" (not numbered)
+        title:   heading without a badge, e.g. "Welcome from the PC chairs"
+        by:      who gives it, for a card without talks
+        url:     slides of a card without talks
+  Each paper: { time, title, authors, affiliation, speaker_url, tag,
+                slides, paper, video, abstract, bio }
+    authors may use Markdown (e.g. *presenter*); abstract and bio are Markdown.
+    The title links to the slides, or else to the paper.
+  The day heading comes from the last date of page.dates (the workshop day).
+{%- endcomment -%}
+{%- assign workshop_day = page.dates | last -%}
+{%- assign session_n = 0 -%}
+<div class="program">
+  {%- if workshop_day %}
+  <h3 class="day">{{ workshop_day.date | date: '%A, %B %-d, %Y' }}</h3>
+  {%- endif %}
+  {%- for s in page.program %}
+  {%- if s.slot %}
+  <p class="slot"><span class="time">{{ s.time }}</span> {% if s.url %}<a href="{{ s.url }}">{{ s.slot }}</a>{% else %}{{ s.slot }}{% endif %}</p>
+  {%- else %}
+  {%- if s.session %}{% assign session_n = session_n | plus: 1 %}{% endif %}
+  <section class="session{% if s.keynote %} keynote{% endif %}">
+    <header class="session-head">
+      <p class="time">{{ s.time }}</p>
+      {%- capture heading -%}
+        {%- if s.keynote -%}<span class="session-number">Keynote</span>
+        {%- elsif s.badge -%}<span class="session-number">{{ s.badge }}</span>
+        {%- elsif s.session -%}<span class="session-number">Session {{ session_n }}</span> {{ s.session }}
+        {%- elsif s.url -%}<a href="{{ s.url }}">{{ s.title }}</a>
+        {%- else -%}{{ s.title }}
+        {%- endif -%}
+      {%- endcapture -%}
+      {%- if heading != '' %}
+      <h4>{{ heading }}</h4>
+      {%- endif %}
+      {%- if s.by %}
+      <p class="chair">{{ s.by }}</p>
+      {%- endif %}
+      {%- if s.chair %}
+      <p class="chair">Chair: {{ s.chair }}</p>
+      {%- endif %}
+      {%- if s.url %}
+      <p class="links"><a href="{{ s.url }}">Slides</a></p>
+      {%- endif %}
+    </header>
+    {%- if s.papers %}
+    <ol class="papers">
+      {%- for p in s.papers %}
+      {%- assign title_url = p.slides | default: p.paper %}
+      <li class="paper">
+        {%- if p.time and p.time != s.time %}
+        <p class="paper-time">{{ p.time }}</p>
+        {%- endif %}
+        <p class="paper-title">
+          {%- if title_url -%}<a href="{{ title_url }}">{{ p.title }}</a>{%- else -%}{{ p.title }}{%- endif -%}
+          {%- if p.tag %} <span class="tag">{{ p.tag }}</span>{% endif -%}
+        </p>
+        {%- if p.authors %}
+        <p class="authors">
+          {%- assign authors = p.authors | markdownify | remove: '<p>' | remove: '</p>' | strip -%}
+          {%- if p.speaker_url -%}<a href="{{ p.speaker_url }}">{{ authors }}</a>{%- else -%}{{ authors }}{%- endif -%}
+          {%- if p.affiliation %} <span class="affiliation">({{ p.affiliation }})</span>{% endif -%}
+        </p>
+        {%- endif %}
+        {%- if p.slides or p.paper or p.video %}
+        <p class="links">
+          {%- if p.slides %}<a href="{{ p.slides }}">Slides</a>{% endif -%}
+          {%- if p.paper %}<a href="{{ p.paper }}">Paper</a>{% endif -%}
+          {%- if p.video %}<a href="{{ p.video }}">Video</a>{% endif -%}
+        </p>
+        {%- endif %}
+        {%- if p.abstract or p.bio %}
+        <details class="abstract">
+          <summary>{% if p.abstract and p.bio %}Abstract and bio{% elsif p.bio %}Bio{% else %}Abstract{% endif %}</summary>
+          {%- if p.abstract %}
+          {{ p.abstract | markdownify }}
+          {%- endif %}
+          {%- if p.bio %}
+          <p class="bio-label">Bio</p>
+          {{ p.bio | markdownify }}
+          {%- endif %}
+        </details>
+        {%- endif %}
+      </li>
+      {%- endfor %}
+    </ol>
+    {%- endif %}
+  </section>
+  {%- endif %}
+  {%- endfor %}
+</div>
