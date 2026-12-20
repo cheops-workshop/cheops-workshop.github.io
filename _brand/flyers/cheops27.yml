@@ -1,0 +1,56 @@
+# Flyer text for CHEOPS'27. The dates come from the page named below.
+page: 2027.md
+key_deadline: Paper submission
+intro: >-
+  A forum for researchers and practitioners in academia and industry working
+  on the design and implementation of storage systems. Early-stage and
+  hands-on work is explicitly welcome.
+# short: social flyer chips. long: A4 flyer list.
+topics:
+  - short: OS and file systems
+    long: OS optimizations; kernel and user-space file and storage systems
+  - short: Cloud and distributed storage
+    long: Cloud, parallel and distributed storage
+  - short: Low-latency and heterogeneous storage
+    long: Low-latency and heterogeneous storage
+  - short: Computational storage
+    long: Computational storage and compute-in-memory
+  - short: Storage for AI and LLMs
+    long: "Storage for AI: LLMs, vector embeddings, KV caches, checkpoints"
+  - short: AI for storage optimization
+    long: Using ML and AI to optimize storage and I/O
+  - short: Metadata management
+    long: Metadata management
+  - short: Content-aware storage
+    long: Content-aware storage
+  - short: Key-value stores and indexing
+    long: File system and database hybrids, key-value stores, indexing
+  - short: Data movement and workflows
+    long: Data organization and movement for online workflows
+  - short: Data reduction
+    long: "Data reduction: compression, deduplication, surrogate models"
+  - short: I/O profiling and modeling
+    long: I/O profiling, performance modeling and analysis tools
+  - short: Privacy and security
+    long: Data privacy and security
+  - short: Sustainable storage
+    long: Sustainable and energy-efficient storage
+  - short: Experience reports
+    long: Experience reports and empirical evaluations
+submission:
+  - Full papers up to **6 pages**, short papers up to **4 pages**, excluding references.
+  - Double-blind review · EuroSys format · PDF
+  - Submit at **cheops27.hotcrp.com**
+social_footer: Full papers 6 pages · Short papers 4 pages · Submit at cheops27.hotcrp.com
+osr: Extended versions of selected papers may be considered for ACM SIGOPS OSR.
+chairs:
+  - role: General chair
+    name: Jalil Boukhobza
+    org: Sorbonne Université, LIP6, France
+  - role: Program chair
+    name: Radu Stoica
+    org: IBM Research Europe – Zurich, Switzerland
+  - role: Program chair
+    name: Ricardo Macedo
+    org: INESC TEC & University of Minho, Portugal
+url: https://cheops-workshop.github.io/

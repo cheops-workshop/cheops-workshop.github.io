@@ -8,17 +8,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CHEOPS ’{{ yy }} | {{ page.conference | default: "EuroSys" }} Workshop</title>
 {% seo title=false %}
-<meta name="theme-color" content="#0068b4">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap">
+<meta name="theme-color" content="#0a5fa6">
+<link rel="icon" href="{{ '/assets/brand/cheops-icon.svg' | relative_url }}" type="image/svg+xml">
+<link rel="icon" href="{{ '/assets/brand/favicon-32.png' | relative_url }}" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="{{ '/assets/brand/apple-touch-icon.png' | relative_url }}">
+<link rel="preload" href="{{ '/assets/fonts/space-grotesk-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ '/assets/fonts/inter-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ '/assets/css/cheops.css' | relative_url }}">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <header>
   <nav class="wrap" aria-label="Main navigation">
-    <a class="brand" href="{{ '/' | relative_url }}">CHEOPS ’{{ yy }}</a>
+    <a class="brand" href="{{ '/' | relative_url }}" aria-label="CHEOPS ’{{ yy }} home">{% include cheops-mark.svg %}<span>CHEOPS<em>’{{ yy }}</em></span></a>
     <div class="links">
       {%- if page.deadlines %}<a href="#dates">Dates</a>{% endif %}
       {%- if content contains 'id="about"' %}<a href="#about">About</a>{% endif %}
@@ -44,7 +46,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <strong>CHEOPS ’{{ yy }}</strong>
+    <img class="logo" src="{{ '/assets/brand/cheops-logo.svg' | relative_url }}" alt="CHEOPS" width="148" height="28">
     <p>{{ page.workshop_date }}{% if page.location %} · {{ page.location }}{% endif %}{% if page.conference %} · {{ page.conference }}{% endif %}</p>
     <a href="{{ '/' | relative_url }}">Home</a>
     {%- if page.conference_url %}<a href="{{ page.conference_url }}">{{ page.conference | default: "Conference" }}</a>{% endif %}

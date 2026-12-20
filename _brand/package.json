@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Builds the PowerPoint flyers: node _brand/flyers-pptx.js",
+  "dependencies": {
+    "pptxgenjs": "4.0.1"
+  }
+}
