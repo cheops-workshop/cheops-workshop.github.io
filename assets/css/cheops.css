@@ -365,9 +365,18 @@ a.card:hover {
   display: block;
 }
 
-.date:last-child {
-  background: var(--tint);
-  border-color: #a8cdea;
+.date.next {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.date.next small {
+  color: #d6e8f7;
+}
+
+.date.past {
+  opacity: .55;
 }
 
 .tag {

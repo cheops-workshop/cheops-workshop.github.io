@@ -2,9 +2,15 @@
 <section class="section" id="dates">
   <div class="eyebrow">Timeline</div>
   <h2>Important dates</h2>
+  {%- assign now = site.time | date: "%s" | plus: 0 -%}
+  {%- assign next_found = false %}
   <div class="grid dates">
     {%- for d in page.deadlines %}
-    <article class="card date">
+    {%- assign end = d.date | date: "%s" | plus: 129599 -%}
+    {%- assign cls = "" -%}
+    {%- if end < now -%}{%- assign cls = " past" -%}
+    {%- elsif next_found == false -%}{%- assign cls = " next" -%}{%- assign next_found = true -%}{%- endif %}
+    <article class="card date{{ cls }}" data-end="{{ end }}">
       <small>{{ d.date | date: "%B %Y" }}</small>
       {%- if d.original_date %}<del>{{ d.original_date | date: "%-d %B" }}</del>{% endif %}
       <strong>{{ d.date | date: "%-d" }}</strong>
@@ -13,5 +19,18 @@
     </article>
     {%- endfor %}
   </div>
+  <script>
+    {
+      /* Pages build only on push, so pick the next date here. Deadlines end at 23:59 AoE. */
+      const now = Date.now() / 1000;
+      let found = false;
+      for (const c of document.querySelectorAll('#dates .date')) {
+        const past = Number(c.dataset.end) < now;
+        c.classList.toggle('past', past);
+        c.classList.toggle('next', !past && !found);
+        if (!past) found = true;
+      }
+    }
+  </script>
 </section>
 {%- endif -%}
