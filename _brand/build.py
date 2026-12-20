@@ -4,10 +4,11 @@
 Run from the repository root:
 
     python3 -m venv /tmp/brand-venv
-    /tmp/brand-venv/bin/pip install fonttools brotli uharfbuzz pyyaml
-    /tmp/brand-venv/bin/python _brand/build.py
+    /tmp/brand-venv/bin/pip install -r _brand/requirements.txt
+    /tmp/brand-venv/bin/python _brand/build.py [YEAR]
 
-The PNG files need a Chromium or Chrome binary on PATH.
+YEAR defaults to the newest edition page, such as 2027.md. The PNG files
+need a Chromium or Chrome binary on PATH.
 """
 
 import datetime
@@ -116,7 +117,18 @@ def write(name, text):
         f.write(text)
 
 
-def build_svgs():
+def edition_page(year=None):
+    """Return the front matter of the edition page for year, or the newest."""
+    pages = sorted(f for f in os.listdir(ROOT) if re.fullmatch(r"\d{4}\.md", f))
+    pages = [f for f in pages if front_matter(os.path.join(ROOT, f)).get("layout") == "cheops"]
+    if year:
+        pages = [f for f in pages if f == f"{year}.md"]
+    if not pages:
+        sys.exit(f"no edition page with layout: cheops for {year or 'any year'}")
+    return front_matter(os.path.join(ROOT, pages[-1]))
+
+
+def build_svgs(yy):
     wm = Wordmark(FONT)
     _, mw, mh = blocks(PYRAMID)
 
@@ -128,7 +140,7 @@ def build_svgs():
     cap = mh - (BH + GY)
     tx = mw + BW * 0.9
     themes = (("", ON_LIGHT, NAVY, BLUE), ("-white", ON_BLUE, WHITE, SKY))
-    for name, year in (("cheops-logo", None), ("cheops27-logo", "\u201927")):
+    for name, year in (("cheops-logo", None), (f"cheops{yy}-logo", f"\u2019{yy}")):
         for suffix, tones, ink, accent in themes:
             d, end = wm.path("CHEOPS", cap, tx, mh)
             body = rects(PYRAMID, tones.get) + f'<path fill="{ink}" d="{d}"/>'
@@ -184,8 +196,9 @@ def short_date(d):
 
 
 def social_html(page):
-    rows, _, _ = blocks(PYRAMID)
-    paper = next(d for d in page["deadlines"] if d["title"] == "Paper submission")
+    deadlines = page["deadlines"]
+    paper = next((d for d in deadlines if d["title"] == "Paper submission"), deadlines[0])
+    due = "PAPERS DUE" if paper["title"] == "Paper submission" else paper["title"].upper()
     with open(os.path.join(OUT, "cheops-mark-white.svg")) as f:
         mark = f.read()
     fonts = "file://" + os.path.join(ROOT, "assets", "fonts")
@@ -211,7 +224,7 @@ p{{position:absolute;left:72px;top:282px;margin:0;width:660px;font:500 29px/1.3 
 <h1>CHEOPS’{yy}</h1>
 <p>{page.get("edition", "")} Workshop on Challenges and Opportunities of Efficient and Performant Storage Systems</p>
 <div class="m">{page["workshop_date"]} · {page["location"]}<span>Held in conjunction with {page["conference"]}</span></div>
-<div class="d">PAPERS DUE <strong>{short_date(paper["date"])}</strong></div>
+<div class="d">{due} <strong>{short_date(paper["date"])}</strong></div>
 <div class="u">cheops-workshop.github.io</div>
 <div class="p">{mark}</div>
 </body></html>"""
@@ -240,7 +253,7 @@ def shoot(html, png, w, h, transparent=False):
         os.unlink(src)
 
 
-def build_pngs():
+def build_pngs(page):
     icon = "file://" + os.path.join(OUT, "cheops-icon.svg")
     for size, name in ((180, "apple-touch-icon.png"), (512, "cheops-icon-512.png"),
                        (32, "favicon-32.png")):
@@ -248,14 +261,14 @@ def build_pngs():
                 f'width="{size}" height="{size}" style="display:block"></body></html>')
         shoot(html, os.path.join(OUT, name), size, size, transparent=True)
 
-    for year_page in ("2027.md",):
-        page = front_matter(os.path.join(ROOT, year_page))
-        yy = str(page["year"])[2:]
-        shoot(social_html(page), os.path.join(OUT, f"cheops{yy}-social.png"), 1200, 630)
+    yy = str(page["year"])[2:]
+    shoot(social_html(page), os.path.join(OUT, f"cheops{yy}-social.png"), 1200, 630)
 
 
 if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    page = edition_page(args[0] if args else None)
     os.makedirs(OUT, exist_ok=True)
-    build_svgs()
+    build_svgs(str(page["year"])[2:])
     if "--svg-only" not in sys.argv:
-        build_pngs()
+        build_pngs(page)

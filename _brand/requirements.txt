@@ -1,0 +1,5 @@
+fonttools==4.69.1
+brotli==1.2.1
+uharfbuzz==0.57.0
+pyyaml==6.0.5
+segno==1.6.6
