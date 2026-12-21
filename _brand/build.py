@@ -28,46 +28,68 @@ from fontTools.pens.transformPen import TransformPen
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "brand")
-FONT = os.path.join(ROOT, "assets", "fonts", "space-grotesk-latin.woff2")
+FONT = os.path.join(ROOT, "assets", "fonts", "montserrat-latin.woff2")
 TEXT_FONT = os.path.join(ROOT, "assets", "fonts", "inter-latin.woff2")
 NAME = ["Challenges and Opportunities of Efficient",
         "and Performant Storage Systems"]
 
-NAVY = "#0b2545"
-BLUE = "#0a5fa6"
-MID = "#4a8fcf"
-SKY = "#a7cbee"
+NAVY = "#1b2a4a"
+DEEP = "#24375f"
+BLUE = "#5577b3"
+SKY = "#a9bfe3"
+STEEL = "#7295c2"
+MID = "#3c6dad"
+GOLD = "#e0ad37"
+GOLD_TEXT = "#8a5d12"
+PAPER = "#f5f7fb"
 WHITE = "#ffffff"
 
-# The pyramid is a storage hierarchy: each row is one tier, light and
-# small at the top, dark and wide at the base.
-ON_LIGHT = {"1": SKY, "2": MID, "3": BLUE, "4": NAVY}
-ON_BLUE = {"1": WHITE, "2": "#d2e5f7", "3": SKY, "4": "#6fa6dc"}
+# The Great Pyramid of Cheops cut into four courses, one per storage tier:
+# a small, fast tier at the top (the gold capstone), a large, cold one at
+# the base. It is seen from the front left, so the east face is in shadow
+# and the base runs back to both corners.
+ON_LIGHT = [GOLD, STEEL, MID, NAVY]
+ON_DARK = [GOLD, "#dbe5f5", "#9db8e2", "#5b82c2"]
+SHADE = 0.78
 
-BW, BH, GX, GY = 48, 24, 5, 5
-PYRAMID = ["1", "22", "333", "4444"]
-ICON = ["1", "22", "333"]
+W, H = 200, 121
+# Corners as fractions of W and H: apex, west and east base corners, and the
+# front corner where the two visible faces meet.
+APEX, WEST, EAST, FRONT = (0.5, 0), (0, 0.963), (1, 0.939), (0.578, 1)
+# Each course as (top, bottom) along the edges, from the apex down; the
+# space between them is the white gap.
+COURSES = ((0, 0.232), (0.268, 0.463), (0.493, 0.695), (0.732, 1))
 
 
-def blocks(rows):
-    """Return (x, y, tone) for a brick pyramid with the given rows."""
-    n = len(rows[-1])
+def shade(color):
+    c = color.lstrip("#")
+    return "#" + "".join(f"{round(int(c[i:i + 2], 16) * SHADE):02x}" for i in (0, 2, 4))
+
+
+def faces():
+    """Return (course, west face, east face) polygons, top course first."""
+    def at(corner, t):
+        return ((APEX[0] + (corner[0] - APEX[0]) * t) * W, (APEX[1] + (corner[1] - APEX[1]) * t) * H)
     out = []
-    for r, tones in enumerate(rows):
-        x0 = (n - len(tones)) * (BW + GX) / 2
-        for i, t in enumerate(tones):
-            out.append((x0 + i * (BW + GX), r * (BH + GY), t))
-    w = n * BW + (n - 1) * GX
-    h = len(rows) * BH + (len(rows) - 1) * GY
-    return out, w, h
+    for i, (t0, t1) in enumerate(COURSES):
+        west = [at(WEST, t0), at(FRONT, t0), at(FRONT, t1), at(WEST, t1)]
+        east = [at(FRONT, t0), at(EAST, t0), at(EAST, t1), at(FRONT, t1)]
+        if t0 == 0:
+            west, east = west[1:], east[1:]
+        out.append((i, west, east))
+    return out
 
 
-def rects(rows, fill):
-    bl, _, _ = blocks(rows)
-    return "".join(
-        f'<rect x="{x:g}" y="{y:g}" width="{BW}" height="{BH}" fill="{fill(t)}"/>'
-        for x, y, t in bl
-    )
+def points(poly):
+    return " ".join(f"{round(x, 2):g},{round(y, 2):g}" for x, y in poly)
+
+
+def pyramid(tones, flat=False):
+    out = []
+    for i, west, east in faces():
+        out.append(f'<polygon points="{points(west)}" fill="{tones[i]}"/>')
+        out.append(f'<polygon points="{points(east)}" fill="{tones[i] if flat else shade(tones[i])}"/>')
+    return "".join(out)
 
 
 class Wordmark:
@@ -83,7 +105,7 @@ class Wordmark:
         self.upem = self.face.upem
         self.cap = self.font.get_glyph_extents(self.font.get_nominal_glyph(ord("H"))).y_bearing
 
-    def path(self, text, cap_height, x, baseline, tracking=0.02):
+    def path(self, text, cap_height, x, baseline, tracking=0):
         """Return an SVG path for text and the x where its ink ends."""
         buf = hb.Buffer()
         buf.add_str(text)
@@ -130,55 +152,60 @@ def edition_page(year=None):
 
 def build_svgs(yy):
     wm = Wordmark(FONT)
-    _, mw, mh = blocks(PYRAMID)
 
-    for suffix, tones in (("", ON_LIGHT), ("-white", ON_BLUE)):
-        write(f"cheops-mark{suffix}.svg",
-              svg(mw, mh, rects(PYRAMID, tones.get), "CHEOPS"))
+    for suffix, tones in (("", ON_LIGHT), ("-white", ON_DARK)):
+        write(f"cheops-mark{suffix}.svg", svg(W, H, pyramid(tones), "CHEOPS"))
 
-    # The cap height spans the lower three tiers of the pyramid.
-    cap = mh - (BH + GY)
-    tx = mw + BW * 0.9
-    themes = (("", ON_LIGHT, NAVY, BLUE), ("-white", ON_BLUE, WHITE, SKY))
+    cap = H * 0.78
+    tx = W + H * 0.4
+    themes = (("", ON_LIGHT, NAVY, GOLD), ("-white", ON_DARK, WHITE, GOLD))
     for name, year in (("cheops-logo", None), (f"cheops{yy}-logo", f"\u2019{yy}")):
         for suffix, tones, ink, accent in themes:
-            d, end = wm.path("CHEOPS", cap, tx, mh)
-            body = rects(PYRAMID, tones.get) + f'<path fill="{ink}" d="{d}"/>'
+            d, end = wm.path("CHEOPS", cap, tx, H)
+            body = pyramid(tones) + f'<path fill="{ink}" d="{d}"/>'
             if year:
-                d2, end = wm.path(year, cap, end + cap * 0.06, mh)
+                d2, end = wm.path(year, cap, end + cap * 0.06, H)
                 body += f'<path fill="{accent}" d="{d2}"/>'
             title = "CHEOPS" + (year or "")
-            write(f"{name}{suffix}.svg", svg(end + 1, mh, body, title))
+            write(f"{name}{suffix}.svg", svg(end + 1, H, body, title))
 
     # Full lockup: the wordmark over the workshop name, beside the mark.
     tf = Wordmark(TEXT_FONT, weight=500)
-    big = mh * 0.46
-    small = mh * 0.12
-    fx = mw + BW * 0.6
-    for suffix, tones, ink, accent in themes:
+    big = H * 0.46
+    small = H * 0.12
+    fx = W + H * 0.22
+    for suffix, tones, ink, _ in themes:
         d, end = wm.path("CHEOPS", big, fx, big)
-        body = rects(PYRAMID, tones.get) + f'<path fill="{ink}" d="{d}"/>'
+        body = pyramid(tones) + f'<path fill="{ink}" d="{d}"/>'
         for i, line in enumerate(NAME):
             # The last line's descenders end at the bottom of the mark.
-            base = mh - small * 0.3 - (len(NAME) - 1 - i) * small * 1.7
+            base = H - small * 0.3 - (len(NAME) - 1 - i) * small * 1.7
             d2, e2 = tf.path(line, small, fx, base, tracking=0)
-            body += f'<path fill="{accent if suffix else ink}" d="{d2}"/>'
+            body += f'<path fill="{ink}" d="{d2}"/>'
             end = max(end, e2)
-        write(f"cheops-logo-full{suffix}.svg", svg(end + 1, mh, body, "CHEOPS"))
+        write(f"cheops-logo-full{suffix}.svg", svg(end + 1, H, body, "CHEOPS"))
 
-    # App icon: three tiers on a rounded blue square.
-    _, iw, ih = blocks(ICON)
-    pad = 18
-    side = iw + 2 * pad
-    pad_y = (side - ih) / 2
-    body = (f'<rect width="{side}" height="{side}" rx="{side * 0.22:g}" fill="{BLUE}"/>'
-            f'<g transform="translate({pad} {pad_y:g})">{rects(ICON, ON_BLUE.get)}</g>')
-    write("cheops-icon.svg", svg(side, side, body, "CHEOPS"))
+    # App icon on a 32-unit grid, so each course fills whole pixels at 16 and
+    # 32 px; scaled from the mark, the base blurred into the navy in a tab.
+    # It is steeper than the mark.
+    polys = []
+    for i in range(4):
+        y0, y1 = 4 + i * 6, 8 + i * 6
+        h0, h1 = 14 * (y0 - 4) / 22, 14 * (y1 - 4) / 22
+        poly = [(16 - h0, y0), (16 + h0, y0), (16 + h1, y1), (16 - h1, y1)]
+        polys.append(f'<polygon points="{points(poly[1:] if i == 0 else poly)}" fill="{ON_DARK[i]}"/>')
+    body = f'<rect width="32" height="32" rx="7" fill="{NAVY}"/>' + "".join(polys)
+    write("cheops-icon.svg", svg(32, 32, body, "CHEOPS"))
 
-    # The site template fills each tier from a CSS variable.
-    inc = (f'<svg class="{{{{ include.class | default: "mark" }}}}" viewBox="0 0 {mw:g} {mh:g}" '
-           f'aria-hidden="true" focusable="false">'
-           + rects(PYRAMID, lambda t: f"var(--mark-{t})") + "</svg>\n")
+    # The site template fills each course from a CSS variable.
+    dark = f'{1 - SHADE:.2f}'
+    marks = "".join(
+        f'<polygon points="{points(west)}" fill="var(--mark-{i + 1})"/>'
+        f'<polygon points="{points(east)}" fill="var(--mark-{i + 1})"/>'
+        f'<polygon points="{points(east)}" fill="#000" fill-opacity="{dark}"/>'
+        for i, west, east in faces())
+    inc = (f'<svg class="{{{{ include.class | default: "mark" }}}}" viewBox="0 0 {W} {H}" '
+           f'aria-hidden="true" focusable="false">{marks}</svg>\n')
     with open(os.path.join(ROOT, "_includes", "cheops-mark.svg"), "w") as f:
         f.write(inc)
 
@@ -199,34 +226,32 @@ def social_html(page):
     deadlines = page["deadlines"]
     paper = next((d for d in deadlines if d["title"] == "Paper submission"), deadlines[0])
     due = "PAPERS DUE" if paper["title"] == "Paper submission" else paper["title"].upper()
-    with open(os.path.join(OUT, "cheops-mark-white.svg")) as f:
-        mark = f.read()
-    fonts = "file://" + os.path.join(ROOT, "assets", "fonts")
     yy = str(page["year"])[2:]
+    with open(os.path.join(OUT, f"cheops{yy}-logo-white.svg")) as f:
+        logo = f.read()
+    fonts = "file://" + os.path.join(ROOT, "assets", "fonts")
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{{font-family:'Space Grotesk';src:url({fonts}/space-grotesk-latin.woff2) format('woff2');font-weight:300 700}}
+@font-face{{font-family:Montserrat;src:url({fonts}/montserrat-latin.woff2) format('woff2');font-weight:100 900}}
 @font-face{{font-family:Inter;src:url({fonts}/inter-latin.woff2) format('woff2');font-weight:100 900}}
 @font-face{{font-family:'JetBrains Mono';src:url({fonts}/jetbrains-mono-latin.woff2) format('woff2');font-weight:400 800}}
 html,body{{margin:0;width:1200px;height:630px;overflow:hidden}}
-body{{background:{BLUE};color:#fff;font-family:Inter,sans-serif;position:relative}}
-.k{{position:absolute;left:72px;top:64px;font:700 18px 'JetBrains Mono',monospace;letter-spacing:.2em}}
-h1{{position:absolute;left:66px;top:100px;margin:0;font:600 160px/1 'Space Grotesk',sans-serif;letter-spacing:-.01em}}
-p{{position:absolute;left:72px;top:282px;margin:0;width:660px;font:500 29px/1.3 'Space Grotesk',sans-serif}}
-.m{{position:absolute;left:72px;top:416px;font:700 25px/1.35 Inter,sans-serif}}
-.m span{{display:block;font-weight:400;opacity:.85}}
-.d{{position:absolute;left:72px;bottom:56px;display:flex;align-items:center;gap:18px;font:700 16px 'JetBrains Mono',monospace;letter-spacing:.2em}}
-.d strong{{background:#fff;color:{BLUE};font:700 34px 'Space Grotesk',sans-serif;letter-spacing:-.01em;padding:4px 16px}}
+body{{background:radial-gradient(120% 110% at 85% 40%,#2a3f6b 0%,{NAVY} 62%);color:#fff;font-family:Inter,sans-serif;position:relative}}
+.k{{position:absolute;left:72px;top:64px;font:700 18px 'JetBrains Mono',monospace;letter-spacing:.2em;color:{GOLD}}}
+h1{{position:absolute;left:72px;top:112px;margin:0}}
+h1 svg{{display:block;height:116px;width:auto}}
+p{{position:absolute;left:72px;top:270px;margin:0;width:900px;font:500 29px/1.3 Montserrat,sans-serif}}
+.m{{position:absolute;left:72px;top:378px;font:700 25px/1.35 Inter,sans-serif}}
+.m span{{display:block;font-weight:400;color:#c9d1e3}}
+.d{{position:absolute;left:72px;bottom:56px;display:flex;align-items:center;gap:18px;font:700 16px 'JetBrains Mono',monospace;letter-spacing:.2em;color:{GOLD}}}
+.d strong{{background:{GOLD};color:{NAVY};border-radius:8px;font:700 34px Montserrat,sans-serif;letter-spacing:-.01em;padding:4px 16px}}
 .u{{position:absolute;right:72px;bottom:62px;font:700 22px Inter,sans-serif}}
-.p{{position:absolute;right:72px;top:290px;width:290px}}
-.p svg{{width:100%;height:auto;display:block}}
 </style></head><body>
 <div class="k">CALL FOR PAPERS · {page["conference"].upper()} WORKSHOP</div>
-<h1>CHEOPS’{yy}</h1>
+<h1>{logo}</h1>
 <p>{page.get("edition", "")} Workshop on Challenges and Opportunities of Efficient and Performant Storage Systems</p>
 <div class="m">{page["workshop_date"]} · {page["location"]}<span>Held in conjunction with {page["conference"]}</span></div>
 <div class="d">{due} <strong>{short_date(paper["date"])}</strong></div>
 <div class="u">cheops-workshop.github.io</div>
-<div class="p">{mark}</div>
 </body></html>"""
 
 
