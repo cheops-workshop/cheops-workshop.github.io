@@ -1,6 +1,7 @@
 <!doctype html>
 {%- assign yy = page.year | append: "" | slice: 2, 2 -%}
 {%- assign program_anchor = page.program_anchor | default: "program" -%}
+{%- assign v = site.time | date: '%Y%m%d%H%M' -%}
 {%- assign tagline = page.tagline | default: "Challenges and Opportunities of Efficient and Performant Storage Systems" -%}
 <html lang="en">
 <head>
@@ -8,13 +9,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CHEOPS ’{{ yy }} | {{ page.conference | default: "EuroSys" }} Workshop</title>
 {% seo title=false %}
-<meta name="theme-color" content="#0a5fa6">
-<link rel="icon" href="{{ '/assets/brand/cheops-icon.svg' | relative_url }}" type="image/svg+xml">
-<link rel="icon" href="{{ '/assets/brand/favicon-32.png' | relative_url }}" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="{{ '/assets/brand/apple-touch-icon.png' | relative_url }}">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="{{ '/assets/brand/cheops-icon.svg' | relative_url }}?v={{ v }}" type="image/svg+xml">
+<link rel="icon" href="{{ '/assets/brand/favicon-32.png' | relative_url }}?v={{ v }}" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="{{ '/assets/brand/apple-touch-icon.png' | relative_url }}?v={{ v }}">
 <link rel="preload" href="{{ '/assets/fonts/space-grotesk-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ '/assets/fonts/inter-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{{ '/assets/css/cheops.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/cheops.css' | relative_url }}?v={{ v }}">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
@@ -46,7 +47,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <img class="logo" src="{{ '/assets/brand/cheops-logo.svg' | relative_url }}" alt="CHEOPS" width="148" height="28">
+    <img class="logo" src="{{ '/assets/brand/cheops-logo.svg' | relative_url }}?v={{ v }}" alt="CHEOPS" width="146" height="28">
     <p>{{ page.workshop_date }}{% if page.location %} · {{ page.location }}{% endif %}{% if page.conference %} · {{ page.conference }}{% endif %}</p>
     <a href="{{ '/' | relative_url }}">Home</a>
     {%- if page.conference_url %}<a href="{{ page.conference_url }}">{{ page.conference | default: "Conference" }}</a>{% endif %}
