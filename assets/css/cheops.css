@@ -390,6 +390,17 @@ a.card:hover {
   font-weight: 650;
 }
 
+/* Submit button at the end of the call for papers */
+.markdown .submit {
+  margin: 24px 0 8px;
+}
+
+.markdown .submit .button {
+  margin: 0;
+  background: var(--accent);
+  color: #fff;
+}
+
 /* Page content written in markdown */
 .markdown {
   word-wrap: break-word;
