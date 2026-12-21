@@ -5,18 +5,22 @@ social posts. Jekyll does not publish this folder.
 
 ## Logo
 
-The mark is a pyramid of storage blocks, drawn as a storage hierarchy: four
-tiers, from a small, fast tier at the top to a large, cold tier at the base.
-The tone gets darker toward the base. Each block is 48 × 24 units, with a
-5-unit gap between blocks and rows. The icon uses the top three tiers.
+The mark is the Great Pyramid of Cheops, cut into four courses. The courses
+are a storage hierarchy: a small, fast tier at the top, shown as a gold
+capstone, and a large, cold tier at the base. The blues get darker toward
+the base. The west face is lit and the east face is in shadow, 14 % darker.
+The pyramid is 200 × 127 units, the slope of the Great Pyramid, with a
+7-unit joint between courses. The icon is drawn on a 32-pixel grid with
+flat courses, a little steeper than the mark, so that all four courses stay
+sharp at 16 px in a browser tab.
 
 The wordmark is Space Grotesk SemiBold (600), letter spacing +0.02 em. Its
-cap height spans the lower three tiers of the mark.
+cap height is 62 % of the pyramid height. The year is gold.
 
 | File                           | Use                                 |
 |--------------------------------|-------------------------------------|
 | `cheops-logo.svg`              | Series logo on white or light grey  |
-| `cheops-logo-white.svg`        | Series logo on CHEOPS blue or navy  |
+| `cheops-logo-white.svg`        | Series logo on navy or dark photos  |
 | `cheops27-logo[-white].svg`    | Logo for one edition, with the year |
 | `cheops-logo-full[-white].svg` | Logo with the full workshop name    |
 | `cheops-mark[-white].svg`      | Pyramid only, where space is small  |
@@ -26,21 +30,31 @@ cap height spans the lower three tiers of the mark.
 All files are in `assets/brand/`. The wordmark is converted to outlines, so
 the files need no installed fonts.
 
-- Keep clear space of one block height around the logo.
-- Use the `-white` files on CHEOPS blue or navy, and the other files on
-  white or light grey.
-- Do not recolour, stretch, rotate or rearrange the blocks.
+- Keep clear space of one course height around the logo.
+- Use the `-white` files on navy or dark backgrounds, and the other files
+  on white or light grey.
+- Do not recolour, stretch, rotate or reorder the courses. The gold
+  capstone is always at the top.
 
 ## Colour
 
-| Name  | Hex       | Use                                     |
-|-------|-----------|-----------------------------------------|
-| Navy  | `#0b2545` | Wordmark, base tier, dark backgrounds   |
-| Blue  | `#0a5fa6` | Main colour: hero, flyer, links         |
-| Mid   | `#4a8fcf` | Second tier                             |
-| Sky   | `#a7cbee` | Top tier, year on blue                  |
-| Ink   | `#15263a` | Body text                               |
-| Paper | `#f5f8fa` | Page background                         |
+| Name      | Hex       | Use                                         |
+|-----------|-----------|---------------------------------------------|
+| Navy      | `#1b2a4a` | Wordmark, text, buttons, next deadline      |
+| Deep blue | `#24375f` | Base course                                 |
+| Blue      | `#5577b3` | Third course; base course on navy           |
+| Sky       | `#a9bfe3` | Second course; third course on navy         |
+| Gold      | `#e3b65c` | Capstone; year, labels and button on navy   |
+| Gold text | `#8a5d12` | Year, labels and key dates on light grounds |
+| Link      | `#2c4677` | Links and bullets                           |
+| Paper     | `#f5f7fb` | Page and flyer background                   |
+
+The site hero, the flyers' title areas and the link preview are navy;
+the site header, footer and the rest of each page are light. On navy, use the `-white`
+files: the blues there run from pale to mid blue, so the base stays visible. Use gold sparingly: the capstone, the year,
+small labels and the one main button or key date. Gold text
+on paper passes WCAG AA; the lighter `#e3b65c` does not, so use it only
+for shapes and on navy.
 
 ## Type
 
@@ -74,18 +88,28 @@ to build an older edition.
 
 ## Flyers
 
-`flyers.py` builds the call-for-papers flyers into `_brand/flyers/out/`,
+`flyers.py` builds the call-for-papers material into `_brand/flyers/out/`,
 which git ignores:
 
-- an A4 flyer for print and a 4:5 flyer for social media;
-- each as a vector PDF, a PNG and, if `npm install --prefix _brand` was
-  run, an editable PowerPoint file.
+- an A4 flyer for print and a 4:5 flyer for social media, in two styles:
+  navy, and horizon (`-horizon` files), where the navy ends at the
+  pyramid's base and the dates and topics sit on paper;
+- a 16:9 slide (`-slide` files), to show at the end of a talk or between
+  sessions;
+- each of these as a vector PDF, a PNG and, if
+  `npm install --prefix _brand` was run, an editable PowerPoint file;
+- the call for papers as plain text (`cheopsYY-cfp.txt`), wrapped at 72
+  columns, for mailing lists. It adds the program committee from the
+  edition page.
+- an image of the website on a laptop and a phone (`cheopsYY-site`, PDF
+  and PNG), to post when the site goes live. It shows the live site, or
+  the page given with `--site`, for example a local `jekyll serve`.
 
 The text comes from `_brand/flyers/cheopsYY.yml`. The dates come from the
 edition page that the file names. The script uses the newest file unless
 you pass one.
 
-    /tmp/brand-venv/bin/python _brand/flyers.py [_brand/flyers/cheopsYY.yml]
+    /tmp/brand-venv/bin/python _brand/flyers.py [_brand/flyers/cheopsYY.yml] [--site URL]
 
 The PowerPoint files show as designed only where the three brand fonts are
 installed.
