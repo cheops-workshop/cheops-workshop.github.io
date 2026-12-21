@@ -177,10 +177,6 @@ nav a {
 
 /* Hero */
 .hero {
-  --mark-1: #fff;
-  --mark-2: #d2e5f7;
-  --mark-3: var(--sky);
-  --mark-4: #6fa6dc;
   background: var(--accent);
   color: #fff;
   overflow: hidden;
@@ -264,14 +260,6 @@ nav a {
 
 .button:not(.secondary):focus-visible {
   outline: 3px solid orange;
-}
-
-.hero .wrap > .pyramid {
-  position: absolute;
-  right: 28px;
-  bottom: 44px;
-  width: 190px;
-  height: auto;
 }
 
 /* Sections: each starts with a blue rule */
@@ -552,12 +540,6 @@ footer a {
   color: var(--accent);
   font-weight: 600;
   margin-right: 15px;
-}
-
-@media (max-width: 900px) {
-  .hero .wrap > .pyramid {
-    display: none;
-  }
 }
 
 @media (max-width: 700px) {

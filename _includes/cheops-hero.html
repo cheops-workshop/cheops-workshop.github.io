@@ -4,9 +4,6 @@
 {%- endif -%}
 <section class="hero{{ hero_class }}"{{ hero_style }}>
   <div class="wrap">
-    {%- unless page.banner %}
-    {% include cheops-mark.svg class="pyramid" %}
-    {%- endunless %}
     <div class="eyebrow">
       {%- if page.edition %}{{ page.edition }} edition{% endif -%}
       {%- if page.edition and page.conference %} · {% endif -%}
